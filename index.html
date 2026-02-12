@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>💌 A tiny question…</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+
+  <body>
+    <div class="bg-hearts" aria-hidden="true"></div>
+
+    <!-- INTRO: envelope -->
+    <main class="wrap" id="wrap">
+      <section class="card intro" id="intro" aria-label="Envelope screen">
+        <div class="seal" aria-hidden="true"></div>
+
+        <div class="envelope" role="button" tabindex="0" id="openEnvelope" aria-label="Open envelope">
+          <div class="env-top"></div>
+          <div class="env-paper">
+            <div class="note">
+              <div class="note-title">To: <span id="toName">My Favorite Person</span></div>
+              <div class="note-sub">Tap to open 💌</div>
+            </div>
+          </div>
+          <div class="env-bottom"></div>
+        </div>
+
+        <p class="tiny">P.S. Turn your sound on (optional) 🔊</p>
+      </section>
+
+      <!-- QUESTION -->
+      <section class="card question hidden" id="question" aria-label="Valentine question">
+        <header class="q-head">
+          <div class="badge">Valentine’s Protocol</div>
+          <h1>Will you be my Valentine? 💘</h1>
+          <p class="sub">
+            I’m officially requesting your presence for:
+            <span class="pill">laughs</span>
+            <span class="pill">food</span>
+            <span class="pill">cute pics</span>
+            <span class="pill">a little magic</span>
+          </p>
+        </header>
+
+        <div class="stage" id="stage">
+          <button class="btn yes" id="yesBtn">Yes 😍</button>
+          <button class="btn no" id="noBtn">No 🙈</button>
+        </div>
+
+        <div class="hint" id="hint">Choose wisely… the universe is watching 👀</div>
+      </section>
+
+      <!-- YES SCREEN -->
+      <section class="card yay hidden" id="yay" aria-label="Accepted screen">
+        <div class="sparkle" aria-hidden="true"></div>
+        <h2>YAYYYYY 💖</h2>
+        <p class="sub">Okay… I’m smiling now.</p>
+
+        <div class="plan">
+          <div class="plan-row">
+            <div class="k">Mission:</div>
+            <div class="v">Valentine’s Date</div>
+          </div>
+          <div class="plan-row">
+            <div class="k">Dress code:</div>
+            <div class="v">Whatever because you will be beautiful ✨</div>
+          </div>
+          <div class="plan-row">
+            <div class="k">Bonus:</div>
+            <div class="v">One surprise (already given)</div>
+          </div>
+          <div class="plan-row">
+            <div class="k">Now do this:</div>
+            <div class="v">Text me “YES 💘” so I can lock the plan in 😌</div>
+          </div>
+        </div>
+
+        <button class="btn small" id="replayBtn">Replay</button>
+      </section>
+    </main>
+
+    <audio id="pop" preload="auto">
+      <source src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=" type="audio/wav">
+    </audio>
+
+    <script>
+      // Optional: personalize using URL params: ?to=Sarah
+      const params = new URLSearchParams(location.search);
+      const to = params.get("to");
+      if (to) document.getElementById("toName").textContent = to;
+
+      const intro = document.getElementById("intro");
+      const question = document.getElementById("question");
+      const yay = document.getElementById("yay");
+      const openEnvelope = document.getElementById("openEnvelope");
+      const yesBtn = document.getElementById("yesBtn");
+      const noBtn = document.getElementById("noBtn");
+      const stage = document.getElementById("stage");
+      const hint = document.getElementById("hint");
+      const replayBtn = document.getElementById("replayBtn");
+      const pop = document.getElementById("pop");
+
+      let noCount = 0;
+
+      function show(el) { el.classList.remove("hidden"); }
+      function hide(el) { el.classList.add("hidden"); }
+
+      function open() {
+        intro.classList.add("opened");
+        setTimeout(() => {
+          hide(intro);
+          show(question);
+        }, 700);
+      }
+
+      function playPop() {
+        try { pop.currentTime = 0; pop.play(); } catch {}
+      }
+
+      openEnvelope.addEventListener("click", open);
+      openEnvelope.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") open();
+      });
+
+      function moveNoButton() {
+        // Move "No" within stage bounds
+        const rect = stage.getBoundingClientRect();
+        const btnRect = noBtn.getBoundingClientRect();
+        const pad = 12;
+
+        const maxX = rect.width - btnRect.width - pad;
+        const maxY = rect.height - btnRect.height - pad;
+
+        const x = Math.max(pad, Math.random() * maxX);
+        const y = Math.max(pad, Math.random() * maxY);
+
+        noBtn.style.left = `${x}px`;
+        noBtn.style.top = `${y}px`;
+        noBtn.classList.add("wiggle");
+        setTimeout(() => noBtn.classList.remove("wiggle"), 250);
+      }
+
+      function escalateNo() {
+        noCount++;
+        playPop();
+
+        if (noCount === 1) hint.textContent = "Hey… are you sure? 😅";
+        if (noCount === 2) hint.textContent = "That button is acting kinda… suspicious 👀";
+        if (noCount === 3) hint.textContent = "Okay now it’s personal 😭";
+        if (noCount === 4) hint.textContent = "Fine… you can’t say no easily 😌";
+        if (noCount >= 6) {
+          noBtn.textContent = "Okay maybe 😳";
+          hint.textContent = "There we go. Much better 😌💘";
+        }
+      }
+
+      // Make No slippery when hovered / focused / clicked
+      ["mouseenter", "pointerenter", "focus"].forEach(evt => {
+        noBtn.addEventListener(evt, () => {
+          moveNoButton();
+        });
+      });
+
+      noBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        escalateNo();
+        moveNoButton();
+      });
+
+      yesBtn.addEventListener("click", () => {
+        playPop();
+        hide(question);
+        show(yay);
+        document.body.classList.add("celebrate");
+      });
+
+      replayBtn.addEventListener("click", () => {
+        document.body.classList.remove("celebrate");
+        noCount = 0;
+        noBtn.textContent = "No 🙈";
+        noBtn.style.left = "";
+        noBtn.style.top = "";
+        hint.textContent = "Choose wisely… the universe is watching 👀";
+        hide(yay);
+        show(intro);
+        intro.classList.remove("opened");
+      });
+    </script>
+  </body>
+</html>
